@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f4fdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LGS Kitaplık">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>LGS Kitaplık</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div class="logo" aria-hidden="true">📚</div>
+  <h1>LGS Kitaplık</h1>
+  <p id="durum" class="durum">Hazır</p>
+
+  <button id="ac" class="buyuk">Kitaplığı aç</button>
+  <button id="durdur" class="ikincil">Sistemi durdur</button>
+  <p id="ipucu" class="ipucu"></p>
+
+  <details id="ayar">
+    <summary>Ayarlar</summary>
+    <label>GitHub token <input id="gh" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+    <label>Kitaplık şifresi (UI_TOKEN) <input id="ui" type="password" autocomplete="off" placeholder="Codespaces secret'ındaki aynı değer"></label>
+    <label>Repo adı <input id="repo" value="lgs-kitaplik" autocomplete="off"></label>
+    <button id="kaydet" class="ikincil">Kaydet</button>
+    <p class="ipucu">Bu bilgiler sadece bu telefonun tarayıcısında saklanır.</p>
+  </details>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
