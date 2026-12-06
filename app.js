@@ -40,6 +40,20 @@ async function codespaceBul() {
   return liste[0] || null;
 }
 
+// Uygulamanın portu cevap verene kadar dener (en fazla ~3 dk). no-cors: yanıt içeriği okunmaz, sadece ulaşılıp ulaşılmadığı.
+async function hazirMi(adres) {
+  for (let i = 0; i < 60; i++) {
+    try {
+      await fetch(adres, { mode: "no-cors", cache: "no-store" });
+      return true;
+    } catch (e) {
+      durum("Kitaplık başlatılıyor… (" + (i * 3) + " sn)");
+      await bekle(3000);
+    }
+  }
+  throw new Error("Kitaplık açılmadı. Codespace'i kapatıp tekrar aç ya da bana hatayı yaz.");
+}
+
 let mesgul = false;
 async function ac() {
   if (mesgul) return;
@@ -62,9 +76,13 @@ async function ac() {
       if (cs.state !== "Available") throw new Error("Sistem zamanında açılmadı, biraz sonra tekrar dene.");
       for (let s = 25; s > 0; s--) { durum("Kitaplık başlıyor… " + s); await bekle(1000); }
     }
+    // Codespace "Available" olsa bile uygulama portu birkaç saniye geç açılır. Hazır olana kadar bekle.
+    const adres = "https://" + cs.name + "-8000.app.github.dev/";
+    durum("Kitaplık başlatılıyor… (30 sn kadar sürebilir)");
+    await hazirMi(adres);
     durum("Açılıyor…", "ok");
-    // Şifre adres çubuğunda kalmaz: sunucu ilk istekte çereze çevirip adresi temizler.
-    location.href = "https://" + cs.name + "-8000.app.github.dev/?t=" + encodeURIComponent(depo.al("ui"));
+    // Şifre adres çubuğunda kalmaz: sunucu şifreyi çereze çevirip sayfayı doğrudan döndürür.
+    location.href = adres + "?t=" + encodeURIComponent(depo.al("ui"));
   } catch (e) {
     durum(e.message || "Hata", "hata");
   } finally {
