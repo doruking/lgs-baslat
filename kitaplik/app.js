@@ -89,7 +89,8 @@
       return (!q || (x.name + " " + (x.chat_title || "")).toLowerCase().indexOf(q) >= 0) &&
         (!d || x.category === d) && (!s || x.sinav === s) && (!y || x.publisher === y) && (!t || x.tur === t);
     });
-    $("durum").textContent = list.length + " dosya";
+    var toplam = rows.reduce(function (t, x) { return t + (x.size || 0); }, 0);
+    $("durum").textContent = list.length + " dosya · depo " + (toplam / 1048576).toFixed(0) + " / 1000 MB";
     var g = $("izgara"); g.textContent = "";
     list.forEach(function (x) {
       var c = document.createElement("div"); c.className = "kart";
