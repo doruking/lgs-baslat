@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https://aowfgypeaiatfjuhmvsm.supabase.co; connect-src https://aowfgypeaiatfjuhmvsm.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>LGS Kitaplık</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="giris" hidden>
+  <h1>LGS Kitaplık</h1>
+  <form id="f_giris" autocomplete="on">
+    <input id="e" type="email" placeholder="E-posta" autocomplete="username" required>
+    <input id="p" type="password" placeholder="Şifre" autocomplete="current-password" required>
+    <button type="submit">Giriş</button>
+    <p id="hata" role="alert"></p>
+  </form>
+</section>
+<section id="ana" hidden>
+  <header>
+    <input id="ara" type="search" placeholder="Ara…">
+    <select id="f_ders"><option value="">Tüm dersler</option></select>
+    <select id="f_sinav"><option value="">Tüm sınavlar</option><option>LGS</option><option>TYT</option><option>AYT</option></select>
+    <select id="f_yayin"><option value="">Tüm yayınevleri</option></select>
+    <select id="f_tur"><option value="">Soru+Cevap</option><option>Soru</option><option>Cevap Anahtarı</option><option>Çözüm</option></select>
+    <button id="cikis" type="button">Çıkış</button>
+  </header>
+  <p id="durum"></p>
+  <main id="izgara"></main>
+</section>
+<script src="app.js"></script>
+</body>
+</html>
