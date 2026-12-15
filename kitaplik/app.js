@@ -50,7 +50,7 @@
 
   function listele() {
     $("durum").textContent = "Yükleniyor…";
-    var sel = "id,name,size,category,publisher,year,deneme_no,kitapcik,tur,sinav,sinif,chat_title,storage_path,thumb_path,msg_date";
+    var sel = "id,name,size,category,publisher,year,deneme_no,kitapcik,tur,sinav,sinif,chat_title,storage_path,thumb_path,msg_date,stored_size";
     return yetkili("/rest/v1/pdfs?select=" + sel + "&order=msg_date.desc.nullslast&limit=1000", "GET").then(function (r) {
       if (!r.ok) throw new Error("Liste alınamadı");
       return r.json();
@@ -89,7 +89,7 @@
       return (!q || (x.name + " " + (x.chat_title || "")).toLowerCase().indexOf(q) >= 0) &&
         (!d || x.category === d) && (!s || x.sinav === s) && (!y || x.publisher === y) && (!t || x.tur === t);
     });
-    var toplam = rows.reduce(function (t, x) { return t + (x.size || 0); }, 0);
+    var toplam = rows.reduce(function (t, x) { return t + (x.stored_size || x.size || 0); }, 0);
     $("durum").textContent = list.length + " dosya · depo " + (toplam / 1048576).toFixed(0) + " / 1000 MB";
     var g = $("izgara"); g.textContent = "";
     list.forEach(function (x) {
@@ -112,15 +112,53 @@
     });
   }
 
+  // Depodaki dosya tek PDF'li zip: tarayıcıda açıp PDF olarak indirir (açılamazsa zip'i verir).
+  function zipten(buf) {
+    var v = new DataView(buf), MAXB = 110 * 1048576;
+    if (buf.byteLength < 30 || v.getUint32(0, true) !== 0x04034b50) throw new Error("zip değil");
+    var yontem = v.getUint16(8, true), csize = v.getUint32(18, true), usize = v.getUint32(22, true);
+    var bas = 30 + v.getUint16(26, true) + v.getUint16(28, true);
+    if (usize > MAXB || bas + csize > buf.byteLength || (yontem !== 0 && yontem !== 8)) throw new Error("zip geçersiz");
+    var ham = new Blob([buf.slice(bas, bas + csize)]);
+    var p = yontem === 0 ? Promise.resolve(ham) :
+      new Response(ham.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    return p.then(function (b) {
+      if (b.size !== usize) throw new Error("boyut uyuşmuyor");
+      return b.slice(0, 5).text().then(function (h) {
+        if (h !== "%PDF-") throw new Error("PDF değil");
+        return new Blob([b], { type: "application/pdf" });
+      });
+    });
+  }
+
+  function kaydet(url, ad) {
+    var a = document.createElement("a"); a.href = url; a.download = ad; a.rel = "noopener noreferrer";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
   function indir(x, btn) {
     btn.disabled = true;
     var yol = x.storage_path.split("/").map(encodeURIComponent).join("/");
+    var zipmi = /\.zip$/.test(x.storage_path);
     yetkili("/storage/v1/object/sign/pdfs/" + yol, "POST", { expiresIn: 120 }).then(function (r) {
       if (!r.ok) throw new Error();
       return r.json();
     }).then(function (j) {
-      var u = URL_ + "/storage/v1" + j.signedURL + "&download=" + encodeURIComponent(x.name);
-      var a = document.createElement("a"); a.href = u; a.rel = "noopener noreferrer"; a.click();
+      var u = URL_ + "/storage/v1" + j.signedURL;
+      if (!zipmi) { kaydet(u + "&download=" + encodeURIComponent(x.name), x.name); return; }
+      return fetch(u, { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer" }).then(function (r) {
+        if (!r.ok) throw new Error();
+        return r.arrayBuffer();
+      }).then(function (buf) {
+        return zipten(buf).then(function (blob) {
+          var bu = URL.createObjectURL(blob); kaydet(bu, x.name);
+          setTimeout(function () { URL.revokeObjectURL(bu); }, 60000);
+        }, function () {  // açılamadı: zip'i olduğu gibi ver
+          var bu = URL.createObjectURL(new Blob([buf], { type: "application/zip" }));
+          kaydet(bu, x.name.replace(/\.pdf$/i, "") + ".zip");
+          setTimeout(function () { URL.revokeObjectURL(bu); }, 60000);
+        });
+      });
     }).catch(function () { $("durum").textContent = "İndirme bağlantısı alınamadı"; })
       .then(function () { btn.disabled = false; });
   }
